@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ВАС ВЗЛОМАЛИ</title>
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --green: #00ff41;
+    --green-dim: #1a4d24;
+    --green-mid: #0a8a2a;
+    --red: #ff2b2b;
+    --bone: #d8ffd8;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--green);
+    font-family: var(--mono);
+    overflow: hidden;
+  }
+
+  #matrix { position: fixed; inset: 0; z-index: 0; opacity: 0.35; }
+
+  .scanlines {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: repeating-linear-gradient(to bottom,
+      rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.25) 3px, rgba(0,0,0,0) 4px);
+    mix-blend-mode: multiply;
+  }
+
+  .vignette {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.8) 100%);
+  }
+
+  .stage {
+    position: relative; z-index: 1; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(16px, 5vw, 64px);
+  }
+
+  #breach {
+    text-align: center; align-items: center;
+    justify-content: center; height: 100%; flex-direction: column;
+    display: flex; gap: clamp(12px, 3vh, 28px);
+    animation: bootFlash 0.5s ease both;
+  }
+  @keyframes bootFlash { from { opacity: 0; } }
+
+  .skull {
+    font-size: clamp(80px, 22vw, 200px); line-height: 1;
+    filter: drop-shadow(0 0 24px rgba(255,43,43,0.55));
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .glitch {
+    font-size: clamp(32px, 10vw, 108px); font-weight: 800; letter-spacing: 2px;
+    color: var(--red); position: relative; text-transform: uppercase;
+    text-shadow: 0 0 18px rgba(255,43,43,0.6); line-height: 1.05;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text); position: absolute; left: 0; top: 0;
+    width: 100%; overflow: hidden;
+  }
+  .glitch::before { color: var(--green); animation: glitchTop 2.2s infinite steps(2); clip-path: inset(0 0 55% 0); }
+  .glitch::after { color: #00d5ff; animation: glitchBot 1.8s infinite steps(2); clip-path: inset(55% 0 0 0); }
+  @keyframes glitchTop {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-4px,-2px); }
+    40% { transform: translate(3px,1px); }
+    60% { transform: translate(-2px,2px); }
+  }
+  @keyframes glitchBot {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(3px,2px); }
+    50% { transform: translate(-3px,-1px); }
+    75% { transform: translate(2px,-2px); }
+  }
+
+  .breach-sub {
+    color: var(--bone); font-size: clamp(13px, 2.6vw, 20px);
+    letter-spacing: 1px; max-width: 640px; line-height: 1.6;
+  }
+  .breach-sub strong { color: var(--red); }
+
+  .stamp {
+    border: 2px solid var(--red); color: var(--red);
+    padding: 6px 18px; font-size: clamp(11px, 2.2vw, 15px);
+    letter-spacing: 3px; text-transform: uppercase; transform: rotate(-3deg);
+    box-shadow: 0 0 16px rgba(255,43,43,0.3);
+  }
+
+  #reveal {
+    display: none; text-align: center; align-items: center;
+    justify-content: center; height: 100%; flex-direction: column;
+    gap: clamp(14px, 3vh, 26px); animation: fadeIn 0.8s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
+
+  .reveal-emoji { font-size: clamp(70px, 18vw, 150px); line-height: 1; }
+  .reveal-title {
+    font-size: clamp(26px, 7.5vw, 68px); font-weight: 800; color: var(--green);
+    letter-spacing: 2px; text-shadow: 0 0 18px rgba(0,255,65,0.5); text-wrap: balance;
+  }
+  .reveal-text {
+    color: var(--bone); font-size: clamp(14px, 2.8vw, 20px);
+    line-height: 1.6; max-width: 560px; font-family: var(--sans);
+  }
+  .reveal-text b { color: var(--green); }
+
+  .replay {
+    margin-top: 8px; background: transparent; border: 1px solid var(--green-mid);
+    color: var(--green); font-family: var(--mono); font-size: 14px;
+    letter-spacing: 1px; padding: 12px 26px; cursor: pointer; text-transform: uppercase;
+    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+  }
+  .replay:hover, .replay:focus-visible {
+    background: var(--green); color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,255,65,0.55); outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skull, .glitch::before, .glitch::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<div class="stage">
+  <div id="breach">
+    <div class="skull">💀</div>
+    <div class="glitch" data-text="ВАС ВЗЛОМАЛИ">ВАС ВЗЛОМАЛИ</div>
+    <div class="stamp">ACCESS GRANTED · СИСТЕМА ЗАХВАЧЕНА</div>
+    <div class="breach-sub">
+      Все ваши файлы, пароли и <strong>зарплатная ведомость</strong> скопированы.<br>
+      Спасибо за данные! 🫡
+    </div>
+  </div>
+
+  <div id="reveal">
+    <div class="reveal-emoji">😄</div>
+    <div class="reveal-title">Это шутка!</div>
+    <div class="reveal-text">
+      Никто тебя не взламывал. Это просто <b>прикол</b> — обычная страница,
+      которая ничего не скачивает и не собирает. Тебя разыграл коллега 😎
+    </div>
+    <button class="replay" onclick="replay()">▶ Ещё раз</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('matrix');
+  var ctx = canvas.getContext('2d');
+  var chars = 'アイウエオカキクケコサシスセソ0123456789ABCDEF@#$%&ЗАРПЛАТА'.split('');
+  var fontSize = 16, drops;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    drops = new Array(Math.floor(canvas.width / fontSize)).fill(1);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(10,14,10,0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff41';
+    ctx.font = fontSize + 'px monospace';
+    for (var i = 0; i < drops.length; i++) {
+      var text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(drawMatrix, 55);
+
+  var breach = document.getElementById('breach');
+  var reveal = document.getElementById('reveal');
+  var timer;
+
+  function showReveal() {
+    breach.style.display = 'none';
+    reveal.style.display = 'flex';
+  }
+
+  timer = setTimeout(showReveal, 5000);
+
+  window.replay = function () {
+    clearTimeout(timer);
+    reveal.style.display = 'none';
+    breach.style.display = 'flex';
+    timer = setTimeout(showReveal, 5000);
+  };
+})();
+</script>
+</body>
+</html>
